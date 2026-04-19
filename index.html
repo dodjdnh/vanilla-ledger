@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>个人记账</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><linearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%236B72FF'/><stop offset='100%25' stop-color='%238E2DE2'/></linearGradient></defs><rect width='24' height='24' rx='6' fill='url(%23grad)'/><g transform='translate(3,3) scale(0.75)' fill='%23FFFFFF'><path d='M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/></g></svg>">
+  <style>
+    /* ========== Design System & Variables ========== */
+    :root {
+      --hue: 245;
+      --primary: hsl(var(--hue), 85%, 65%);
+      --primary-dark: hsl(var(--hue), 85%, 55%);
+      --primary-light: hsl(var(--hue), 85%, 94%);
+      --danger: #ff4757;
+      --danger-light: rgba(255, 71, 87, 0.12);
+      --success: #2ed573;
+      --success-light: rgba(46, 213, 115, 0.15);
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.7);
+      --surface-solid: #ffffff;
+      --text: #2f3542;
+      --text-muted: #747d8c;
+      --border: rgba(0, 0, 0, 0.06);
+      
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+      
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.08);
+      --shadow-colored: 0 12px 24px rgba(107, 114, 255, 0.25);
+      
+      --nav-height: 76px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --surface: rgba(26, 30, 35, 0.7);
+        --surface-solid: #1a1e23;
+        --text: #f1f2f6;
+        --text-muted: #a4b0be;
+        --border: rgba(255, 255, 255, 0.06);
+        --primary: hsl(var(--hue), 85%, 70%);
+        --primary-dark: hsl(var(--hue), 85%, 60%);
+        --primary-light: rgba(107, 114, 255, 0.15);
+        --shadow-colored: 0 12px 24px rgba(107, 114, 255, 0.15);
+      }
+      body {
+        background-image: 
+          radial-gradient(circle at 0% 0%, rgba(107, 114, 255, 0.1) 0px, transparent 40%),
+          radial-gradient(circle at 100% 100%, rgba(255, 71, 87, 0.05) 0px, transparent 40%);
+      }
+    }
+
+    /* ========== Reset & Typography ========== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 0% 0%, rgba(107, 114, 255, 0.15) 0px, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(255, 71, 87, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 30px);
+    }
+    button, input, select, textarea {
+      font: inherit;
+    }
+    button {
+      border: 0;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+    }
+
+    /* ========== Layout & Containers ========== */
+    .app {
+      width: min(100%, 600px);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .topbar {
+      text-align: center;
+      padding: 40px 0 24px;
+      animation: fadeDown 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .logo-area {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary), #8e2de2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: var(--shadow-colored);
+      transform: rotate(-10deg);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .logo-icon:hover {
+      transform: rotate(0deg) scale(1.05);
+    }
+    .logo-icon svg { width: 28px; height: 28px; fill: currentColor; }
+    .topbar h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      letter-spacing: -1px;
+    }
+    .topbar p {
+      margin: 0;
+      color: var(--text);
+      opacity: 0.8;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-page {
+      display: none;
+    }
+    .tab-page.active {
+      display: block;
+      animation: tabEnter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .section {
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .section:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .title-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .title-icon svg { width: 20px; height: 20px; fill: currentColor; }
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .summary-value {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .summary-value span {
+      font-size: 14px;
+      color: var(--text);
+      opacity: 0.85;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .summary-value strong {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+      font-feature-settings: "tnum";
+    }
+
+    /* ========== Forms & Inputs ========== */
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group > label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      padding-left: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface-solid);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 4px 16px var(--primary-light);
+      transform: translateY(-2px);
+    }
+    .input-wrapper input, .input-wrapper select, .input-wrapper textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 16px;
+      font-size: 17px;
+      color: var(--text);
+      font-weight: 800;
+      outline: none;
+    }
+    ::placeholder {
+      color: var(--text);
+      opacity: 0.4;
+      font-weight: 600;
+    }
+    .input-wrapper textarea { min-height: 100px; resize: vertical; }
+    .input-wrapper select {
+      appearance: none;
+      padding-right: 48px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .select-arrow {
+      position: absolute;
+      right: 16px;
+      pointer-events: none;
+      color: var(--text-muted);
+      display: flex;
+    }
+    .select-arrow svg { width: 24px; height: 24px; fill: currentColor; }
+
+    /* ========== Amount Builder ========== */
+    .amount-group .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .amount-list { display: grid; gap: 12px; }
+    .amount-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .amount-input-wrap { flex: 1; }
+    .currency-symbol {
+      padding-left: 16px;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 22px;
+    }
+    .amount-input-wrap input {
+      padding-left: 8px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .action-icon-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--surface-solid);
+      border: 2px solid var(--border);
+      color: var(--text);
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .action-icon-btn.remove {
+      color: var(--danger);
+      background: var(--danger-light);
+      border-color: transparent;
+      opacity: 1;
+    }
+    .action-icon-btn:active { transform: scale(0.9); }
+    .action-icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
+    
+    .add-amount-btn {
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 2px dashed var(--border);
+      color: var(--text);
+      opacity: 0.8;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      margin-top: 4px;
+    }
+    .add-amount-btn:hover, .add-amount-btn:active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+      opacity: 1;
+    }
+
+    .amount-total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: var(--radius-md);
+      margin-top: 16px;
+      box-shadow: var(--shadow-colored);
+      transition: transform 0.3s;
+    }
+    .amount-total-box:hover { transform: scale(1.02); }
+    .amount-total-box span:first-child { font-weight: 600; opacity: 0.9; }
+    .total-number { font-size: 28px; font-weight: 900; font-feature-settings: "tnum"; }
+
+    .btn-submit {
+      width: 100%;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+      margin-top: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: skewX(-20deg);
+      transition: all 0.7s ease;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .btn-submit:hover::after { left: 150%; }
+    .btn-submit:active { transform: scale(0.96); }
+
+    /* ========== Switch & Controls ========== */
+    .segment-control {
+      display: flex;
+      background: var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      position: relative;
+    }
+    .segment-control button {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      opacity: 0.7;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+    .segment-control button.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      opacity: 1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ========== Cards & Lists ========== */
+    .record-card {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: var(--surface-solid);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+    }
+    .record-card:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: var(--shadow-md);
+    }
+    .record-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+      background: var(--primary); opacity: 0.4;
+    }
+    .record-card.today { border-color: var(--success-light); background: var(--surface-solid); }
+    .record-card.today::before { background: var(--success); opacity: 1; }
+    .record-card.danger-card, .record-card.over { border-color: var(--danger-light); background: var(--surface-solid); }
+    .record-card.danger-card::before, .record-card.over::before { background: var(--danger); opacity: 1; }
+    
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+    .icon-box svg { width: 28px; height: 28px; fill: currentColor; }
+    .icon-box.danger-icon { background: var(--danger-light); color: var(--danger); }
+    .icon-box.normal-icon { background: var(--border); color: var(--text); }
+    
+    .record-main { flex: 1; min-width: 0; }
+    .record-title { font-weight: 900; font-size: 18px; color: var(--text); margin-bottom: 4px; letter-spacing: -0.2px; }
+    .record-note { font-size: 14px; color: var(--text); font-weight: 700; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .record-meta { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .record-meta .amount { font-weight: 900; font-size: 20px; color: var(--text); font-feature-settings: "tnum"; }
+    .record-meta .text-danger { color: var(--danger); }
+    
+    .action-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .action-btn.danger { background: var(--danger-light); color: var(--danger); }
+    .action-btn.danger:hover { background: var(--danger); color: #fff; }
+
+    /* ========== Alerts & Notes ========== */
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--danger-light);
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-weight: 800;
+      margin-bottom: 20px;
+      animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    .alert svg { width: 24px; height: 24px; flex-shrink: 0; }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    .period-note {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border-radius: 20px;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+      color: var(--text);
+      opacity: 0.7;
+      text-align: center;
+      background: var(--surface-solid);
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--border);
+    }
+    .empty-state svg { width: 64px; height: 64px; fill: var(--border); margin-bottom: 16px; }
+    .empty-state p { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); opacity: 0.8; }
+
+    /* ========== Charts ========== */
+    .chart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0;
+    }
+    .pie-chart {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(transparent 0 100%);
+      box-shadow: var(--shadow-colored);
+      transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .pie-chart::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 140px; height: 140px;
+      background: var(--surface-solid);
+      border-radius: 50%;
+      box-shadow: inset var(--shadow-sm);
+    }
+    .chart-center-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      text-align: center;
+      width: 100%;
+    }
+    .chart-center-text span { display: block; font-size: 14px; color: var(--text); opacity: 0.8; font-weight: 800; margin-bottom: 4px; }
+    .chart-center-text strong { display: block; font-size: 24px; font-weight: 900; color: var(--text); font-feature-settings: "tnum"; }
+    
+    .chart-legend {
+      width: 100%;
+      margin-top: 32px;
+      display: grid;
+      gap: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+    .legend-item:hover { transform: scale(1.02); }
+    .legend-info { display: flex; align-items: center; gap: 12px; }
+    .legend-color { width: 16px; height: 16px; border-radius: 6px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
+    .legend-name { font-weight: 900; font-size: 16px; color: var(--text); }
+    .legend-percent { font-size: 14px; color: var(--text); font-weight: 800; background: var(--border); padding: 2px 6px; border-radius: 6px; opacity: 0.85;}
+    .legend-amount { font-weight: 900; font-size: 18px; color: var(--text); font-feature-settings: "tnum"; }
+
+    /* ========== Bottom Nav ========== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 40px), 500px);
+      height: var(--nav-height);
+      background: var(--surface);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 40px;
+      padding: 8px;
+      display: flex;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      z-index: 100;
+    }
+    @media (prefers-color-scheme: dark) { .bottom-nav { border-color: rgba(255,255,255,0.05); inset: none; } }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      opacity: 0.6;
+      border-radius: 30px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .nav-btn::before {
+      content: ''; position: absolute; inset: 0;
+      border-radius: 30px; background: var(--text);
+      opacity: 0; transform: scale(0.6);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: -1;
+    }
+    .nav-btn.active { color: var(--bg); opacity: 1; }
+    .nav-btn.active::before { opacity: 1; transform: scale(1); }
+    .nav-btn svg { width: 26px; height: 26px; fill: currentColor; margin-bottom: 2px; transition: transform 0.3s; }
+    .nav-btn.active svg { transform: translateY(-2px); }
+    .nav-btn span { font-size: 12px; font-weight: 900; letter-spacing: 0.5px; opacity: 0.9; }
+
+    /* ========== Animations ========== */
+    @keyframes slideIn {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (min-width: 600px) {
+      .app { padding-top: 20px; }
+      .bottom-nav { bottom: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        </div>
+        <h1>个人记账</h1>
+      </div>
+      <p>极简 · 优雅 · 本地化</p>
+    </header>
+
+    <section id="tab-add" class="tab-page active" aria-labelledby="add-title">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-with-icon">
+            <div class="title-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: #fff; box-shadow: 0 4px 12px rgba(56,239,125,0.3);"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+            <h2 id="add-title">记账</h2>
+          </div>
+          <div class="summary-value">
+            <span>今日已支出</span>
+            <strong id="todayQuickTotal">¥ 0.00</strong>
+          </div>
+        </div>
+        <form id="recordForm" class="form-grid">
+          <div class="form-group full amount-group">
+            <div class="group-header">
+              <label>金额明细</label>
+              <span class="badge">¥ 25 预算</span>
+            </div>
+            <div id="amountList" class="amount-list"></div>
+            <button id="addAmountBtn" class="add-amount-btn" type="button" aria-label="新增金额">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              添加一笔金额
+            </button>
+            <div class="amount-total-box">
+              <span>本次合计</span>
+              <span id="amountTotal" class="total-number">0.00</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>分类</label>
+            <div class="input-wrapper">
+              <select id="categoryInput" required>
+                <option value="吃饭">吃饭</option>
+                <option value="零食">零食</option>
+                <option value="交通">交通</option>
+                <option value="技术">技术</option>
+                <option value="日用">日用</option>
+                <option value="其他">其他</option>
+              </select>
+              <div class="select-arrow"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>日期</label>
+            <div class="input-wrapper">
+              <input id="dateInput" type="date" required>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label>备注</label>
+            <div class="input-wrapper">
+              <textarea id="noteInput" maxlength="120" placeholder="写点什么吧..."></textarea>
+            </div>
+          </div>
+          <div class="form-group full">
+            <button class="btn-submit" type="submit">保存记录</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-day" class="tab-page" aria-labelledby="day-title">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-with-icon">
+            <div class="title-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg></div>
+            <h2 id="day-title">日统计</h2>
+          </div>
+          <div class="summary-value">
+            <span>总计</span>
+            <strong id="dayTotal">¥ 0.00</strong>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom: 24px;">
+          <div class="form-group full">
+            <label>选择日期</label>
+            <div class="input-wrapper">
+              <input id="dayDateInput" type="date">
+            </div>
+          </div>
+        </div>
+        <div id="dayAlert"></div>
+        <div id="dayRecords" class="record-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-week" class="tab-page" aria-labelledby="week-title">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-with-icon">
+            <div class="title-icon"><svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V9h14v10zm-7-4h5v-5h-5v5z"/></svg></div>
+            <h2 id="week-title">周统计</h2>
+          </div>
+          <div class="summary-value">
+            <span>本周支出</span>
+            <strong id="weekTotal">¥ 0.00</strong>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom: 20px;">
+          <div class="form-group full">
+            <label>选择周内任意一天</label>
+            <div class="input-wrapper">
+              <input id="weekDateInput" type="date">
+            </div>
+          </div>
+        </div>
+        <div class="period-note" id="weekRange"></div>
+        <div id="weekList" class="week-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-chart" class="tab-page" aria-labelledby="chart-title">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-with-icon">
+            <div class="title-icon" style="background: rgba(255, 159, 67, 0.15); color: #FF9F43;"><svg viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg></div>
+            <h2 id="chart-title">分类图表</h2>
+          </div>
+        </div>
+        
+        <div class="form-grid" style="margin-bottom: 24px;">
+          <div class="segment-control full" role="group" aria-label="图表周期切换">
+            <button id="chartDayBtn" class="active" type="button">日</button>
+            <button id="chartWeekBtn" type="button">周</button>
+            <button id="chartMonthBtn" type="button">月</button>
+          </div>
+          <div class="form-group full">
+            <label>选择周期内任意一天</label>
+            <div class="input-wrapper">
+              <input id="chartDateInput" type="date">
+            </div>
+          </div>
+        </div>
+        
+        <div class="chart-container">
+          <div id="pieChart" class="pie-chart">
+            <div class="chart-center-text">
+              <span>总支出</span>
+              <strong id="chartTotal">¥ 0.00</strong>
+            </div>
+          </div>
+          <div id="chartLegend" class="chart-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-overview" class="tab-page" aria-labelledby="overview-title">
+      <div class="section">
+        <div class="section-title">
+          <div class="title-with-icon">
+            <div class="title-icon" style="background: var(--danger-light); color: var(--danger);"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg></div>
+            <h2 id="overview-title">超支总览</h2>
+          </div>
+          <div class="summary-value">
+            <span>超支天数</span>
+            <strong id="overspendCount" style="color: var(--danger);">0 天</strong>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom: 20px;">
+          <div class="segment-control full" role="group" aria-label="周期切换">
+            <button id="overviewWeekBtn" class="active" type="button">按周统计</button>
+            <button id="overviewMonthBtn" type="button">按月统计</button>
+          </div>
+          <div class="form-group full">
+            <label>选择周期内任意一天</label>
+            <div class="input-wrapper">
+              <input id="overviewDateInput" type="date">
+            </div>
+          </div>
+        </div>
+        <div class="period-note" id="overviewRange"></div>
+        <div id="overspendList" class="overspend-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="nav-btn active" type="button" data-tab="add">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      <span>记账</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="day">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+      <span>明细</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="week">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V9h14v10zm-7-4h5v-5h-5v5z"/></svg>
+      <span>趋势</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="chart">
+      <svg viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg>
+      <span>图表</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="overview">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+      <span>超支</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "ledger_records";
+    const API_URL = "/api/records";
+    const DAILY_BUDGET = 25;
+    const WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+    const categoryIcons = {
+      "吃饭": `<svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>`,
+      "零食": `<svg viewBox="0 0 24 24"><path d="M21.59 11.59l-1.41-1.41L18.76 11.6l-1.41-1.41L15.93 11.6l-1.41-1.41L13.1 11.6l-1.41-1.41L10.27 11.6 8.86 10.19 7.45 11.6 6.04 10.19 4.63 11.6l-1.41-1.41L2 11.41V22h20V11.41l-1.41 1.41v.18zM11 19H5v-4h6v4zm7 0h-6v-4h6v4zM22 6.5C22 4.01 19.99 2 17.5 2S13 4.01 13 6.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5zm-4.5 2.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`,
+      "交通": `<svg viewBox="0 0 24 24"><path d="M12 2c-4.42 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h12v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zm5.66 3H6.34C6.89 4.1 8.59 3.5 12 3.5c3.41 0 5.11.6 5.66 1.5zM4 15.5V8h16v7.5c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2zM6 13h5v2H6zm7 0h5v2h-5z"/></svg>`,
+      "技术": `<svg viewBox="0 0 24 24"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12zM9 8h6v2H9z"/></svg>`,
+      "日用": `<svg viewBox="0 0 24 24"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>`,
+      "其他": `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`
+    };
+    function getCategoryIcon(cat) { return categoryIcons[cat] || categoryIcons["其他"]; }
+
+    const CHART_COLORS = {
+      "吃饭": "#ff6b81",
+      "零食": "#ffa502",
+      "交通": "#1e90ff",
+      "技术": "#2ed573",
+      "日用": "#3742fa",
+      "其他": "#a4b0be"
+    };
+
+    const state = {
+      records: [],
+      activeTab: "add",
+      overviewMode: "week",
+      chartMode: "month",
+      amountItems: [""]
+    };
+
+    const els = {
+      form: document.getElementById("recordForm"),
+      amountList: document.getElementById("amountList"),
+      addAmountBtn: document.getElementById("addAmountBtn"),
+      amountTotal: document.getElementById("amountTotal"),
+      category: document.getElementById("categoryInput"),
+      note: document.getElementById("noteInput"),
+      date: document.getElementById("dateInput"),
+      dayDate: document.getElementById("dayDateInput"),
+      weekDate: document.getElementById("weekDateInput"),
+      overviewDate: document.getElementById("overviewDateInput"),
+      todayQuickTotal: document.getElementById("todayQuickTotal"),
+      dayTotal: document.getElementById("dayTotal"),
+      dayAlert: document.getElementById("dayAlert"),
+      dayRecords: document.getElementById("dayRecords"),
+      weekTotal: document.getElementById("weekTotal"),
+      weekRange: document.getElementById("weekRange"),
+      weekList: document.getElementById("weekList"),
+      overviewWeekBtn: document.getElementById("overviewWeekBtn"),
+      overviewMonthBtn: document.getElementById("overviewMonthBtn"),
+      overviewRange: document.getElementById("overviewRange"),
+      overspendCount: document.getElementById("overspendCount"),
+      overspendList: document.getElementById("overspendList"),
+      
+      chartDate: document.getElementById("chartDateInput"),
+      chartDayBtn: document.getElementById("chartDayBtn"),
+      chartWeekBtn: document.getElementById("chartWeekBtn"),
+      chartMonthBtn: document.getElementById("chartMonthBtn"),
+      pieChart: document.getElementById("pieChart"),
+      chartLegend: document.getElementById("chartLegend"),
+      chartTotal: document.getElementById("chartTotal")
+    };
+
+    function pad(value) { return String(value).padStart(2, "0"); }
+
+    function toDateString(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function parseDate(dateString) {
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toFixed(2);
+    }
+
+    function formatDateLabel(dateString) {
+      const date = parseDate(dateString);
+      return `${dateString.replace(/-/g, '.')} ${WEEKDAY_NAMES[(date.getDay() + 6) % 7]}`;
+    }
+
+    function parseSingleAmount(value) {
+      const normalized = value.trim();
+      if (!normalized) return 0;
+      if (!/^\d+(\.\d+)?$/.test(normalized)) return NaN;
+      return Number(normalized);
+    }
+
+    function getAmountTotal() {
+      return state.amountItems.reduce((sum, item) => {
+        const amount = parseSingleAmount(item);
+        return Number.isFinite(amount) ? sum + amount : NaN;
+      }, 0);
+    }
+
+    function renderAmountBuilder() {
+      els.amountList.innerHTML = state.amountItems.map((value, index) => `
+        <div class="amount-row" style="animation: slideIn 0.3s ease forwards; opacity: 0; animation-delay: ${index * 0.05}s;">
+          <div class="input-wrapper amount-input-wrap">
+            <span class="currency-symbol">¥</span>
+            <input
+              class="amount-item-input"
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              value="${escapeHtml(value)}"
+              data-amount-index="${index}"
+              aria-label="金额 ${index + 1}"
+            >
+          </div>
+          <button class="action-icon-btn remove" type="button" data-remove-amount="${index}" aria-label="删除金额">
+            <svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg>
+          </button>
+        </div>
+      `).join("");
+
+      const total = getAmountTotal();
+      els.amountTotal.textContent = Number.isFinite(total) ? formatMoney(total) : "0.00";
+    }
+
+    function resetAmountBuilder() {
+      state.amountItems = [""];
+      renderAmountBuilder();
+    }
+
+    function getTodayString() { return toDateString(new Date()); }
+
+    function loadLocalRecords() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter(isValidRecord) : [];
+      } catch { return []; }
+    }
+
+    function isValidRecord(record) {
+      return record &&
+        typeof record.id === "string" &&
+        typeof record.amount === "number" &&
+        typeof record.category === "string" &&
+        typeof record.note === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(record.date);
+    }
+
+    function saveLocalRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    }
+
+    async function loadRecords() {
+      state.records = loadLocalRecords();
+      try {
+        const response = await fetch(API_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error("服务器数据读取失败");
+        const records = await response.json();
+        if (!Array.isArray(records)) throw new Error("服务器数据格式错误");
+        state.records = records.filter(isValidRecord);
+        saveLocalRecords();
+      } catch { saveLocalRecords(); }
+    }
+
+    async function saveRecords() {
+      saveLocalRecords();
+      const response = await fetch(API_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state.records)
+      });
+      if (!response.ok) throw new Error("保存到服务器失败");
+      const records = await response.json();
+      if (Array.isArray(records)) {
+        state.records = records.filter(isValidRecord);
+        saveLocalRecords();
+      }
+    }
+
+    function totalForDate(dateString) {
+      return state.records
+        .filter(record => record.date === dateString)
+        .reduce((sum, record) => sum + record.amount, 0);
+    }
+
+    function recordsForDate(dateString) {
+      return state.records
+        .filter(record => record.date === dateString)
+        .sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    function getWeekStart(dateString) {
+      const date = parseDate(dateString);
+      const offset = (date.getDay() + 6) % 7;
+      return addDays(date, -offset);
+    }
+
+    function getWeekDays(dateString) {
+      const start = getWeekStart(dateString);
+      return Array.from({ length: 7 }, (_, index) => toDateString(addDays(start, index)));
+    }
+
+    function getMonthDays(dateString) {
+      const date = parseDate(dateString);
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      return Array.from({ length: lastDay }, (_, index) => toDateString(new Date(year, month, index + 1)));
+    }
+
+    function renderAll() {
+      renderTodayQuickTotal();
+      renderDayView();
+      renderWeekView();
+      renderChartView();
+      renderOverspendOverview();
+    }
+
+    function renderTodayQuickTotal() {
+      const total = totalForDate(getTodayString());
+      els.todayQuickTotal.textContent = `¥ ${formatMoney(total)}`;
+    }
+
+    function renderDayView() {
+      const dateString = els.dayDate.value || getTodayString();
+      const records = recordsForDate(dateString);
+      const total = totalForDate(dateString);
+      const over = total - DAILY_BUDGET;
+
+      els.dayTotal.textContent = `¥ ${formatMoney(total)}`;
+      els.dayAlert.innerHTML = over > 0
+        ? `<div class="alert">
+             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+             <div>今日超支 ¥ ${formatMoney(over)}</div>
+           </div>`
+        : "";
+
+      if (records.length === 0) {
+        els.dayRecords.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24"><path d="M22 21H2V9h20v12zm-2-10H4v8h16v-8zm-8 4h-4v-2h4v2zm7-9v2H5V6h14zm-2-4v2H7V2h10z"/></svg>
+            <p>这一天还没有记录</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.dayRecords.innerHTML = records.map((record, index) => `
+        <article class="record-card" style="animation: fadeUp 0.4s ease forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+          <div class="icon-box">${getCategoryIcon(record.category)}</div>
+          <div class="record-main">
+            <div class="record-title">${escapeHtml(record.category)}</div>
+            <div class="record-note">${escapeHtml(record.note || "无备注")}</div>
+          </div>
+          <div class="record-meta">
+            <div class="amount">- ${formatMoney(record.amount)}</div>
+            <button class="action-btn danger" type="button" data-delete-id="${escapeHtml(record.id)}">删除</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderWeekView() {
+      const selected = els.weekDate.value || getTodayString();
+      const days = getWeekDays(selected);
+      const totals = days.map(dateString => totalForDate(dateString));
+      const weekTotal = totals.reduce((sum, value) => sum + value, 0);
+      const today = getTodayString();
+
+      els.weekTotal.textContent = `¥ ${formatMoney(weekTotal)}`;
+      els.weekRange.textContent = `${days[0].replace(/-/g, '.')} - ${days[6].replace(/-/g, '.')}`;
+      els.weekList.innerHTML = days.map((dateString, index) => {
+        const total = totals[index];
+        const isToday = dateString === today;
+        const isOver = total > DAILY_BUDGET;
+        const classes = ["record-card", isToday ? "today" : "", isOver ? "over" : ""].filter(Boolean).join(" ");
+
+        return `
+          <div class="${classes}" style="animation: slideIn 0.3s ease forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+            <div class="icon-box ${isOver ? 'danger-icon' : (isToday ? '' : 'normal-icon')}">
+              <span style="font-size:16px; font-weight:800">${WEEKDAY_NAMES[index].replace('周', '')}</span>
+            </div>
+            <div class="record-main">
+              <div class="record-title">${WEEKDAY_NAMES[index]}</div>
+              <div class="record-note">${dateString.replace(/-/g, '.')}</div>
+            </div>
+            <div class="record-meta">
+              <div class="amount ${isOver ? 'text-danger' : ''}">${formatMoney(total)}</div>
+              ${isOver ? '<div class="record-note text-danger">超支</div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChartView() {
+      const selected = els.chartDate.value || getTodayString();
+      let targetDays = [];
+      if (state.chartMode === "day") {
+        targetDays = [selected];
+      } else if (state.chartMode === "week") {
+        targetDays = getWeekDays(selected);
+      } else if (state.chartMode === "month") {
+        targetDays = getMonthDays(selected);
+      }
+      
+      const targetDaysSet = new Set(targetDays);
+      const filteredRecords = state.records.filter(r => targetDaysSet.has(r.date));
+      
+      const categoryTotals = {};
+      let totalAmount = 0;
+      for (const record of filteredRecords) {
+        categoryTotals[record.category] = (categoryTotals[record.category] || 0) + record.amount;
+        totalAmount += record.amount;
+      }
+      
+      els.chartTotal.textContent = `¥ ${formatMoney(totalAmount)}`;
+      
+      els.chartDayBtn.classList.toggle("active", state.chartMode === "day");
+      els.chartWeekBtn.classList.toggle("active", state.chartMode === "week");
+      els.chartMonthBtn.classList.toggle("active", state.chartMode === "month");
+      
+      if (totalAmount === 0) {
+        els.pieChart.style.background = "conic-gradient(var(--border) 0 100%)";
+        els.chartLegend.innerHTML = `
+          <div class="empty-state" style="border:none; padding:20px;">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <p>当前周期没有支出记录</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const sortedCategories = Object.keys(categoryTotals).sort((a, b) => categoryTotals[b] - categoryTotals[a]);
+      
+      let conicString = [];
+      let currentAngle = 0;
+      let legendHTML = [];
+      
+      for (let i = 0; i < sortedCategories.length; i++) {
+        const cat = sortedCategories[i];
+        const amount = categoryTotals[cat];
+        const percent = amount / totalAmount;
+        const angle = percent * 360;
+        const color = CHART_COLORS[cat] || CHART_COLORS["其他"];
+        
+        conicString.push(`${color} ${currentAngle}deg ${currentAngle + angle}deg`);
+        currentAngle += angle;
+        
+        legendHTML.push(`
+          <div class="legend-item" style="animation: fadeUp 0.3s ease forwards; animation-delay: ${i * 0.05}s; opacity: 0;">
+            <div class="legend-info">
+              <div class="legend-color" style="background: ${color}"></div>
+              <span class="legend-name">${escapeHtml(cat)}</span>
+              <span class="legend-percent">${(percent * 100).toFixed(1)}%</span>
+            </div>
+            <div class="legend-amount">¥ ${formatMoney(amount)}</div>
+          </div>
+        `);
+      }
+      
+      els.pieChart.style.background = `conic-gradient(${conicString.join(", ")})`;
+      els.chartLegend.innerHTML = legendHTML.join("");
+    }
+
+    function renderOverspendOverview() {
+      const selected = els.overviewDate.value || getTodayString();
+      const days = state.overviewMode === "week" ? getWeekDays(selected) : getMonthDays(selected);
+      const overDays = days
+        .map(dateString => {
+          const total = totalForDate(dateString);
+          return { dateString, total, over: total - DAILY_BUDGET };
+        })
+        .filter(item => item.over > 0);
+
+      els.overviewWeekBtn.classList.toggle("active", state.overviewMode === "week");
+      els.overviewMonthBtn.classList.toggle("active", state.overviewMode === "month");
+      els.overspendCount.textContent = `${overDays.length} 天`;
+      els.overviewRange.textContent = state.overviewMode === "week"
+        ? `${days[0].replace(/-/g, '.')} - ${days[days.length - 1].replace(/-/g, '.')}`
+        : `${days[0].slice(0, 7).replace('-', '年')}月`;
+
+      if (overDays.length === 0) {
+        els.overspendList.innerHTML = `
+          <div class="empty-state" style="border-color: var(--success-light); background: var(--surface-solid);">
+            <svg viewBox="0 0 24 24" fill="var(--success)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <p style="color: var(--success)">当前周期无超支，太棒了！</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.overspendList.innerHTML = overDays.map((item, index) => `
+        <div class="record-card danger-card" style="animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+          <div class="icon-box danger-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          </div>
+          <div class="record-main">
+            <div class="record-title">${formatDateLabel(item.dateString)}</div>
+            <div class="record-note">支出 ¥ ${formatMoney(item.total)}</div>
+          </div>
+          <div class="record-meta">
+            <div class="amount text-danger">+ ${formatMoney(item.over)}</div>
+            <div class="record-note text-danger">超额</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function addRecord(event) {
+      event.preventDefault();
+      const amount = getAmountTotal();
+      const date = els.date.value;
+      if (!Number.isFinite(amount) || amount <= 0 || !date) {
+        alert("请输入有效金额和日期");
+        return;
+      }
+
+      const record = {
+        id: Date.now().toString(),
+        amount: Math.round(amount * 100) / 100,
+        category: els.category.value,
+        note: els.note.value.trim(),
+        date
+      };
+
+      state.records.push(record);
+      els.form.reset();
+      resetAmountBuilder();
+      els.date.value = getTodayString();
+      els.dayDate.value = record.date;
+      els.weekDate.value = record.date;
+      els.chartDate.value = record.date;
+      els.overviewDate.value = record.date;
+      renderAll();
+
+      try {
+        await saveRecords();
+        renderAll();
+      } catch (error) {
+        alert(`${error.message}，已临时保存在当前浏览器。`);
+      }
+    }
+
+    async function deleteRecord(id) {
+      const previousRecords = state.records.slice();
+      state.records = state.records.filter(record => record.id !== id);
+      renderAll();
+      try {
+        await saveRecords();
+        renderAll();
+      } catch (error) {
+        state.records = previousRecords;
+        saveLocalRecords();
+        renderAll();
+        alert(`${error.message}，删除未同步到服务器。`);
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-page").forEach(page => {
+        page.classList.toggle("active", page.id === `tab-${tabName}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function bindEvents() {
+      els.form.addEventListener("submit", addRecord);
+      els.addAmountBtn.addEventListener("click", () => {
+        state.amountItems.push("");
+        renderAmountBuilder();
+        const inputs = els.amountList.querySelectorAll(".amount-item-input");
+        inputs[inputs.length - 1].focus();
+      });
+      els.amountList.addEventListener("input", event => {
+        const input = event.target.closest("[data-amount-index]");
+        if (!input) return;
+        state.amountItems[Number(input.dataset.amountIndex)] = input.value;
+        const total = getAmountTotal();
+        els.amountTotal.textContent = Number.isFinite(total) ? formatMoney(total) : "0.00";
+      });
+      els.amountList.addEventListener("click", event => {
+        const button = event.target.closest("[data-remove-amount]");
+        if (!button) return;
+        const index = Number(button.dataset.removeAmount);
+        state.amountItems.splice(index, 1);
+        if (state.amountItems.length === 0) state.amountItems.push("");
+        renderAmountBuilder();
+      });
+      els.dayDate.addEventListener("change", renderDayView);
+      els.weekDate.addEventListener("change", renderWeekView);
+      
+      els.chartDayBtn.addEventListener("click", () => { state.chartMode = "day"; renderChartView(); });
+      els.chartWeekBtn.addEventListener("click", () => { state.chartMode = "week"; renderChartView(); });
+      els.chartMonthBtn.addEventListener("click", () => { state.chartMode = "month"; renderChartView(); });
+      els.chartDate.addEventListener("change", renderChartView);
+
+      els.overviewWeekBtn.addEventListener("click", () => {
+        state.overviewMode = "week";
+        renderOverspendOverview();
+      });
+      els.overviewMonthBtn.addEventListener("click", () => {
+        state.overviewMode = "month";
+        renderOverspendOverview();
+      });
+
+      document.querySelector(".bottom-nav").addEventListener("click", event => {
+        const button = event.target.closest(".nav-btn");
+        if (button) switchTab(button.dataset.tab);
+      });
+
+      els.dayRecords.addEventListener("click", event => {
+        const button = event.target.closest("[data-delete-id]");
+        if (button) deleteRecord(button.dataset.deleteId);
+      });
+    }
+
+    async function init() {
+      const today = getTodayString();
+      els.date.value = today;
+      els.dayDate.value = today;
+      els.weekDate.value = today;
+      els.chartDate.value = today;
+      els.overviewDate.value = today;
+      bindEvents();
+      renderAmountBuilder();
+      await loadRecords();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
