@@ -1,44 +1,75 @@
 <div align="center">
   <h1>✨ Vanilla Ledger</h1>
-  <p><strong>A Beautifully Minimalist, Zero-Dependency Expense Tracker</strong></p>
-  <p>极致极简 · 原生美学 · 零依赖个人记账本</p>
+  <p><strong>一个零依赖、原生实现的个人记账本</strong></p>
+  <p>原生 HTML / CSS / JavaScript · Node.js API · 暗色模式 · 移动端适配</p>
+  <p>
+    <img src="https://img.shields.io/badge/Frontend-Vanilla%20JS-F7DF1E?style=flat-square&logo=javascript&logoColor=111827" alt="Vanilla JavaScript" />
+    <img src="https://img.shields.io/badge/Backend-Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" />
+    <img src="https://img.shields.io/badge/Dependencies-0-111827?style=flat-square" alt="Zero Dependencies" />
+  </p>
 </div>
 
-这是一个拒绝臃肿的现代化 Web App。没有任何第三方前端框架（No React/Vue/Tailwind），仅用单文件 `index.html` 配合强大的 CSS3 特性与原生 JavaScript，便实现了媲美原生 App 的沉浸式交互体验。
+> 不依赖 React、Vue、Tailwind 或图表库，只用浏览器原生能力和一个 Node.js API，就完成一套轻量的日常记账体验。
 
-## ✨ 核心特性
+## 核心特性
 
-- **极致极简**：前端仅由一个单文件 `index.html` 构成，原生 HTML/CSS/JS，**无任何第三方框架或库（无 React/Vue/Tailwind/ECharts 等）**。
-- **现代化 UI**：采用 Neumorphism 与 Glassmorphism 混合的毛玻璃风格，全面支持**动态暗黑模式 (Dark Mode)**，自带平滑的微交互动画。
-- **动态图表**：纯利用 CSS3 `conic-gradient` 实现的环形饼图 (Donut Chart)，不依赖任何外部图表库。
-- **多端适配**：完美的移动端底部 Tab 导航体验。
-- **轻量后端**：后端采用 Node.js 原生 API 编写 (`server.js`)，无 Express、无 `npm install`。
-- **双端存储**：数据优先保存在服务器 JSON 文件中，如果服务器离线，前端会自动使用 `localStorage` 作为临时兜底。
+| 能力 | 实现 |
+| --- | --- |
+| 记账 | 日期、分类、备注和多笔金额输入 |
+| 统计 | 日 / 周 / 月视图、分类环形图和超支提醒 |
+| 体验 | Glassmorphism、暗色模式、移动端底部导航和微交互 |
+| 存储 | 服务端 JSON 持久化，离线时自动回退到 localStorage |
+| 依赖 | 前端单文件 index.html，后端只使用 Node.js 原生 API |
 
-## 🚀 部署指南
+## 本地预览
 
-本项目采用极其简单的部署方式，适用于任何 Linux 服务器。内置了基于 PowerShell 的自动化部署脚本。
+只查看前端时，可以直接打开 index.html。此时浏览器会使用 localStorage 作为本地临时存储。
 
-### 部署依赖 (服务器)
-- 操作系统：Ubuntu/Debian (推荐)
-- Node.js
-- Nginx
+如果要启动持久化 API：
 
-### 一键部署
+~~~powershell
+$env:PORT=3001
+$env:LEDGER_DATA_DIR="$pwd\data"
+node server.js
+~~~
 
-在本地项目根目录运行以下 PowerShell 脚本（请根据需要修改脚本内的 IP 和 User）：
+API 地址：http://127.0.0.1:3001/api/records。
 
-```powershell
+前端部署时需要让静态文件服务把 /api/records 反向代理到这个 API；仓库提供的持久化部署脚本已经包含 Nginx 配置。
+
+## 持久化部署
+
+推荐使用带 systemd 和 Nginx 配置的脚本：
+
+~~~powershell
 .\deploy-persistent.ps1 -User ubuntu -HostIp 你的服务器IP
-```
+~~~
 
-该脚本会自动：
-1. 上传 `index.html` 和 `server.js` 到服务器。
-2. 配置并启动 `systemd` 守护进程 (`ledger-api.service`) 运行 Node.js 后端。
-3. 自动配置 Nginx 反向代理 `/api/records` 并代理静态文件。
-4. 后端数据将持久化保存在服务器的 `/var/lib/ledger/records.json` 路径中。
+脚本会：
 
-## 💡 开发注意事项
+1. 上传 index.html 和 server.js。
+2. 配置 ledger-api.service 运行 Node.js API。
+3. 配置 Nginx 托管静态文件并代理 /api/records。
+4. 将数据持久化到服务器的 /var/lib/ledger/records.json。
 
-- 绝对不要在此项目中使用 PM2，以防干扰服务器上可能运行的其他 PM2 进程。
-- 所有 UI 的样式和功能逻辑高度耦合在 `index.html` 中，修改样式时务必保留核心的 `id` 和 `data-*` 属性。
+如果只需要上传前端静态文件，也可以使用：
+
+~~~powershell
+.\deploy.ps1 -User ubuntu -HostIp 你的服务器IP
+~~~
+
+## 目录
+
+~~~text
+.
+├── index.html              # 单文件前端
+├── server.js               # 原生 Node.js API
+├── deploy.ps1              # 静态文件部署
+└── deploy-persistent.ps1   # API + Nginx 持久化部署
+~~~
+
+## 开发注意事项
+
+- 不要在项目中引入 PM2，避免干扰服务器上其他进程。
+- index.html 中的样式、结构和交互逻辑高度集中，修改时请保留核心 id 与 data-* 属性。
+- 生产环境请为服务器配置、数据目录和反向代理增加访问控制与备份策略。
